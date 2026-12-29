@@ -107,6 +107,11 @@
     scoreDisplay.textContent = score;
     shotsDisplay.textContent = shotsLeft;
     targetsDisplay.textContent = targets.length;
+    const canAim = gameState === "aiming";
+    launchBtn.disabled = !canAim;
+    angleDownBtn.disabled = !canAim;
+    angleUpBtn.disabled = !canAim;
+    powerSlider.disabled = !canAim;
   }
 
   function showOverlay(title, message, btnText, nextAction) {
@@ -353,6 +358,7 @@
       if (shotsLeft > 0) {
         gameState = "aiming";
         pullPos = { x: CATAPULT_ANCHOR.x, y: CATAPULT_ANCHOR.y };
+        updateHUD();
       } else {
         gameState = "game_over";
         showOverlay(
