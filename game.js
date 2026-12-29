@@ -552,17 +552,17 @@
 
     ctx.restore();
 
-    // 4. Visible projectile sitting in the catapult cup
+    // 4. Visible round stone projectile sitting inside the catapult cup
     if (gameState === "aiming") {
-      const projX = isDragging ? pullPos.x : cupX;
-      const projY = isDragging ? pullPos.y : cupY;
+      const projX = cupX;
+      const projY = cupY;
 
       ctx.fillStyle = "#94a3b8";
       ctx.beginPath();
       ctx.arc(projX, projY, 12, 0, Math.PI * 2);
       ctx.fill();
 
-      // Cartoon highlight & outline
+      // Stone shading & highlight
       ctx.fillStyle = "#cbd5e1";
       ctx.beginPath();
       ctx.arc(projX - 3, projY - 3, 4, 0, Math.PI * 2);
@@ -688,12 +688,20 @@
     }
 
     if (projectile) {
-      ctx.fillStyle = "#e2e8f0";
+      ctx.fillStyle = "#94a3b8";
       ctx.beginPath();
       ctx.arc(projectile.x, projectile.y, projectile.r, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = "#475569";
-      ctx.lineWidth = 2;
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.beginPath();
+      ctx.arc(projectile.x - 3, projectile.y - 3, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(projectile.x, projectile.y, projectile.r, 0, Math.PI * 2);
       ctx.stroke();
     }
   }
