@@ -477,38 +477,138 @@
   function drawCatapult() {
     const baseX = CATAPULT_ANCHOR.x;
     const baseY = GROUND_Y;
+    const pivotX = baseX + 4;
+    const pivotY = baseY - 46;
 
-    // Wooden frame
-    ctx.strokeStyle = "#92400e";
-    ctx.lineWidth = 10;
+    // Determine arm angle from pull position (or resting angle)
+    let armAngle = -Math.PI * 0.68; // Resting forward-up angle
+    if (gameState === "aiming" && isDragging) {
+      armAngle = Math.atan2(pullPos.y - pivotY, pullPos.x - pivotX);
+    } else if (gameState === "flying") {
+      armAngle = -Math.PI * 0.28; // Snapped forward after launch
+    }
+
+    const armLength = 68;
+    const cupX = pivotX + Math.cos(armAngle) * armLength;
+    const cupY = pivotY + Math.sin(armAngle) * armLength;
+
+    // 1. Back wheel (behind base)
+    ctx.fillStyle = "#5c2d0c";
+    ctx.beginPath();
+    ctx.arc(baseX - 28, baseY - 12, 14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#291405";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // 2. Wooden A-frame support structure
+    ctx.strokeStyle = "#291405";
+    ctx.lineWidth = 13;
     ctx.lineCap = "round";
+    ctx.lineJoin = "round";
     ctx.beginPath();
-    ctx.moveTo(baseX - 24, baseY);
-    ctx.lineTo(baseX, CATAPULT_ANCHOR.y);
-    ctx.lineTo(baseX + 22, baseY);
+    ctx.moveTo(baseX - 26, baseY - 14);
+    ctx.lineTo(pivotX, pivotY);
+    ctx.lineTo(baseX + 28, baseY - 14);
     ctx.stroke();
 
-    // Elastic band
-    const bandTarget =
-      gameState === "aiming" && isDragging ? pullPos : CATAPULT_ANCHOR;
-    ctx.strokeStyle = "#f59e0b";
-    ctx.lineWidth = 4;
+    ctx.strokeStyle = "#92400e";
+    ctx.lineWidth = 9;
     ctx.beginPath();
-    ctx.moveTo(CATAPULT_ANCHOR.x - 8, CATAPULT_ANCHOR.y);
-    ctx.lineTo(bandTarget.x, bandTarget.y);
-    ctx.lineTo(CATAPULT_ANCHOR.x + 8, CATAPULT_ANCHOR.y);
+    ctx.moveTo(baseX - 26, baseY - 14);
+    ctx.lineTo(pivotX, pivotY);
+    ctx.lineTo(baseX + 28, baseY - 14);
     ctx.stroke();
 
-    // Loaded projectile in pouch
+    // Crossbeam
+    ctx.strokeStyle = "#78350f";
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(baseX - 16, baseY - 26);
+    ctx.lineTo(baseX + 18, baseY - 26);
+    ctx.stroke();
+
+    // 3. Rotating launching arm
+    ctx.save();
+    ctx.translate(pivotX, pivotY);
+    ctx.rotate(armAngle);
+
+    // Arm outline
+    ctx.fillStyle = "#291405";
+    ctx.fillRect(-14, -6, armLength + 14, 12);
+    // Arm wood fill
+    ctx.fillStyle = "#b45309";
+    ctx.fillRect(-12, -4, armLength + 10, 8);
+
+    // Wooden spoon / cup at the end of the arm
+    ctx.fillStyle = "#78350f";
+    ctx.strokeStyle = "#291405";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(armLength, 0, 14, -Math.PI * 0.55, Math.PI * 0.55, true);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+
+    // 4. Visible projectile sitting in the catapult cup
     if (gameState === "aiming") {
-      ctx.fillStyle = "#e2e8f0";
+      const projX = isDragging ? pullPos.x : cupX;
+      const projY = isDragging ? pullPos.y : cupY;
+
+      ctx.fillStyle = "#94a3b8";
       ctx.beginPath();
-      ctx.arc(bandTarget.x, bandTarget.y, 12, 0, Math.PI * 2);
+      ctx.arc(projX, projY, 12, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = "#475569";
-      ctx.lineWidth = 2;
+
+      // Cartoon highlight & outline
+      ctx.fillStyle = "#cbd5e1";
+      ctx.beginPath();
+      ctx.arc(projX - 3, projY - 3, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(projX, projY, 12, 0, Math.PI * 2);
       ctx.stroke();
     }
+
+    // 5. Heavy wooden base beam
+    ctx.fillStyle = "#78350f";
+    ctx.strokeStyle = "#291405";
+    ctx.lineWidth = 3;
+    ctx.fillRect(baseX - 42, baseY - 20, 86, 12);
+    ctx.strokeRect(baseX - 42, baseY - 20, 86, 12);
+
+    // 6. Front wheels with iron rims & hubs
+    const wheelPositions = [baseX - 24, baseX + 24];
+    for (const wx of wheelPositions) {
+      const wy = baseY - 11;
+      ctx.fillStyle = "#78350f";
+      ctx.beginPath();
+      ctx.arc(wx, wy, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Iron hub
+      ctx.fillStyle = "#94a3b8";
+      ctx.beginPath();
+      ctx.arc(wx, wy, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 7. Iron pivot bolt
+    ctx.fillStyle = "#cbd5e1";
+    ctx.strokeStyle = "#1e293b";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(pivotX, pivotY, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
   }
 
   function drawTrajectoryPreview() {
