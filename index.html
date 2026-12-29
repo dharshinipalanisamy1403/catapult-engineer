@@ -50,8 +50,13 @@
     </div>
 
     <footer id="controls-bar">
-      <span>Controls: <strong>Click &amp; Drag</strong> from the catapult to aim &bull; <strong>Release</strong> to fire</span>
-      <span id="aim-readout">Angle: 0&deg; | Power: 0%</span>
+      <span>Controls: <strong>Drag</strong> catapult or use <strong>&uarr;/&darr; Arrows</strong> + <strong>Space</strong></span>
+      <div class="angle-controls">
+        <button id="angle-down-btn" class="btn btn-secondary btn-sm" title="Decrease Angle (&darr;)">Angle &minus;</button>
+        <span id="aim-readout">Angle: 45&deg; | Power: 75%</span>
+        <button id="angle-up-btn" class="btn btn-secondary btn-sm" title="Increase Angle (&uarr;)">Angle +</button>
+        <button id="launch-btn" class="btn btn-primary btn-sm" title="Fire Catapult (Space)">Launch</button>
+      </div>
     </footer>
   </div>
 

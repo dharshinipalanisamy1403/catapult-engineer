@@ -7,6 +7,9 @@
   const shotsDisplay = document.getElementById("shots-display");
   const targetsDisplay = document.getElementById("targets-display");
   const aimReadout = document.getElementById("aim-readout");
+  const angleDownBtn = document.getElementById("angle-down-btn");
+  const angleUpBtn = document.getElementById("angle-up-btn");
+  const launchBtn = document.getElementById("launch-btn");
   const resetBtn = document.getElementById("reset-btn");
 
   const overlay = document.getElementById("overlay");
@@ -73,6 +76,8 @@
   let gameState = "menu"; // menu | aiming | flying | level_clear | game_over | victory
 
   let isDragging = false;
+  let aimAngleDeg = 45;
+  let aimPowerPct = 75;
   let pullPos = { x: CATAPULT_ANCHOR.x, y: CATAPULT_ANCHOR.y };
   let projectile = null;
   let blocks = [];
@@ -136,16 +141,30 @@
     };
   }
 
+  function syncPullFromAnglePower() {
+    const rad = (aimAngleDeg * Math.PI) / 180;
+    const dist = (aimPowerPct / 100) * MAX_PULL;
+    pullPos = {
+      x: CATAPULT_ANCHOR.x - Math.cos(rad) * dist,
+      y: CATAPULT_ANCHOR.y + Math.sin(rad) * dist,
+    };
+    updateAimReadout();
+  }
+
+  function adjustAngle(delta) {
+    if (gameState !== "aiming") return;
+    aimAngleDeg = Math.max(10, Math.min(80, aimAngleDeg + delta));
+    syncPullFromAnglePower();
+  }
+
   function updateAimReadout() {
-    if (!isDragging) {
-      aimReadout.textContent = "Angle: 0° | Power: 0%";
-      return;
+    if (isDragging) {
+      const dx = CATAPULT_ANCHOR.x - pullPos.x;
+      const dy = CATAPULT_ANCHOR.y - pullPos.y;
+      aimPowerPct = Math.round((Math.hypot(dx, dy) / MAX_PULL) * 100);
+      aimAngleDeg = Math.round((Math.atan2(-dy, dx) * 180) / Math.PI);
     }
-    const dx = CATAPULT_ANCHOR.x - pullPos.x;
-    const dy = CATAPULT_ANCHOR.y - pullPos.y;
-    const power = Math.round((Math.hypot(dx, dy) / MAX_PULL) * 100);
-    const angle = Math.round((Math.atan2(-dy, dx) * 180) / Math.PI);
-    aimReadout.textContent = `Angle: ${angle}° | Power: ${power}%`;
+    aimReadout.textContent = `Angle: ${aimAngleDeg}° | Power: ${aimPowerPct}%`;
   }
 
   function spawnParticles(x, y, color, count = 12) {
@@ -760,6 +779,30 @@
   canvas.addEventListener("pointerdown", onPointerDown);
   window.addEventListener("pointermove", onPointerMove);
   window.addEventListener("pointerup", onPointerUp);
+
+  angleDownBtn.addEventListener("click", () => adjustAngle(-3));
+  angleUpBtn.addEventListener("click", () => adjustAngle(3));
+  launchBtn.addEventListener("click", () => {
+    if (gameState === "aiming") {
+      syncPullFromAnglePower();
+      launchProjectile();
+    }
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (gameState !== "aiming") return;
+    if (e.key === "ArrowUp" || e.key === "ArrowRight") {
+      e.preventDefault();
+      adjustAngle(2);
+    } else if (e.key === "ArrowDown" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      adjustAngle(-2);
+    } else if (e.key === " " || e.key === "Enter") {
+      e.preventDefault();
+      syncPullFromAnglePower();
+      launchProjectile();
+    }
+  });
 
   resetBtn.addEventListener("click", () => {
     overlay.classList.add("hidden");

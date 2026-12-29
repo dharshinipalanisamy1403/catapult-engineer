@@ -189,3 +189,15 @@ body {
   font-family: Consolas, Monaco, monospace;
   color: #38bdf8;
 }
+
+.angle-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-sm {
+  padding: 5px 10px;
+  font-size: 0.8rem;
+}
