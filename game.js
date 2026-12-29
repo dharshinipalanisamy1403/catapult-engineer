@@ -9,6 +9,7 @@
   const aimReadout = document.getElementById("aim-readout");
   const angleDownBtn = document.getElementById("angle-down-btn");
   const angleUpBtn = document.getElementById("angle-up-btn");
+  const powerSlider = document.getElementById("power-slider");
   const launchBtn = document.getElementById("launch-btn");
   const resetBtn = document.getElementById("reset-btn");
 
@@ -163,6 +164,7 @@
       const dy = CATAPULT_ANCHOR.y - pullPos.y;
       aimPowerPct = Math.round((Math.hypot(dx, dy) / MAX_PULL) * 100);
       aimAngleDeg = Math.round((Math.atan2(-dy, dx) * 180) / Math.PI);
+      powerSlider.value = Math.max(15, Math.min(100, aimPowerPct));
     }
     aimReadout.textContent = `Angle: ${aimAngleDeg}° | Power: ${aimPowerPct}%`;
   }
@@ -782,6 +784,11 @@
 
   angleDownBtn.addEventListener("click", () => adjustAngle(-3));
   angleUpBtn.addEventListener("click", () => adjustAngle(3));
+  powerSlider.addEventListener("input", () => {
+    if (gameState !== "aiming") return;
+    aimPowerPct = Number(powerSlider.value);
+    syncPullFromAnglePower();
+  });
   launchBtn.addEventListener("click", () => {
     if (gameState === "aiming") {
       syncPullFromAnglePower();

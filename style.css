@@ -201,3 +201,17 @@ body {
   padding: 5px 10px;
   font-size: 0.8rem;
 }
+
+.power-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: #cbd5e1;
+}
+
+#power-slider {
+  width: 90px;
+  accent-color: #f59e0b;
+  cursor: pointer;
+}

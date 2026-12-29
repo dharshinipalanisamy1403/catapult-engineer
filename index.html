@@ -53,8 +53,12 @@
       <span>Controls: <strong>Drag</strong> catapult or use <strong>&uarr;/&darr; Arrows</strong> + <strong>Space</strong></span>
       <div class="angle-controls">
         <button id="angle-down-btn" class="btn btn-secondary btn-sm" title="Decrease Angle (&darr;)">Angle &minus;</button>
-        <span id="aim-readout">Angle: 45&deg; | Power: 75%</span>
         <button id="angle-up-btn" class="btn btn-secondary btn-sm" title="Increase Angle (&uarr;)">Angle +</button>
+        <label class="power-control" for="power-slider">
+          <span>Power</span>
+          <input id="power-slider" type="range" min="15" max="100" value="75" />
+        </label>
+        <span id="aim-readout">Angle: 45&deg; | Power: 75%</span>
         <button id="launch-btn" class="btn btn-primary btn-sm" title="Fire Catapult (Space)">Launch</button>
       </div>
     </footer>
